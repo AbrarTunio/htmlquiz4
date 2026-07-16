@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTML & CSS Syntax Quiz</title>
+<style>
+  :root{
+    --bg1:#1e1b4b;
+    --bg2:#0f172a;
+    --accent:#818cf8;
+    --accent2:#22d3ee;
+    --card:#161b2e;
+    --border:#2a3050;
+    --text:#e5e7eb;
+    --muted:#94a3b8;
+    --correct:#22c55e;
+    --wrong:#f87171;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:'Segoe UI', Roboto, Arial, sans-serif;
+    background:radial-gradient(circle at top left, var(--bg1), var(--bg2) 60%);
+    color:var(--text);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:30px 16px;
+  }
+  .wrap{ width:100%; max-width:820px; }
+  .panel{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:32px;
+    box-shadow:0 20px 50px rgba(0,0,0,0.4);
+  }
+  h1.title{
+    margin:0 0 6px;
+    font-size:1.8rem;
+    background:linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  p.subtitle{ margin:0 0 26px; color:var(--muted); }
+
+  /* Start screen */
+  #start-screen label{
+    display:block;
+    margin-bottom:8px;
+    font-size:0.95rem;
+    color:var(--muted);
+  }
+  #username{
+    width:100%;
+    padding:12px 14px;
+    border-radius:10px;
+    border:1px solid var(--border);
+    background:#0e1324;
+    color:var(--text);
+    font-size:1rem;
+    outline:none;
+  }
+  #username:focus{ border-color:var(--accent); }
+  .info-box{
+    margin-top:20px;
+    background:#0e1324;
+    border:1px dashed var(--border);
+    border-radius:10px;
+    padding:14px 16px;
+    color:var(--muted);
+    font-size:0.9rem;
+    line-height:1.5;
+  }
+  #start-btn, #submit-btn, #restart-btn{
+    margin-top:24px;
+    width:100%;
+    padding:13px;
+    border:none;
+    border-radius:10px;
+    font-size:1rem;
+    font-weight:600;
+    cursor:pointer;
+    background:linear-gradient(90deg, var(--accent), var(--accent2));
+    color:#0b0e1a;
+    transition:transform .15s ease, opacity .15s ease;
+  }
+  #start-btn:hover, #submit-btn:hover, #restart-btn:hover{ transform:translateY(-2px); }
+  #start-btn:disabled{ opacity:.5; cursor:not-allowed; transform:none; }
+  #error-msg{ color:var(--wrong); margin-top:10px; font-size:0.9rem; min-height:1em; }
+
+  /* Quiz screen */
+  #progress-bar-outer{
+    height:8px; width:100%; background:#0e1324; border-radius:6px; overflow:hidden; margin-bottom:22px;
+    border:1px solid var(--border);
+  }
+  #progress-bar-inner{
+    height:100%; width:0%;
+    background:linear-gradient(90deg, var(--accent), var(--accent2));
+    transition:width .3s ease;
+  }
+  #quiz-header{
+    display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; flex-wrap:wrap; gap:8px;
+  }
+  #quiz-header .greet{ color:var(--muted); font-size:0.9rem; }
+  #quiz-header .count{ font-weight:600; color:var(--accent2); }
+
+  .question-card{
+    background:#0e1324;
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:18px 20px;
+    margin-bottom:14px;
+  }
+  .q-topic{
+    display:inline-block;
+    font-size:0.72rem;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    color:var(--accent2);
+    background:rgba(34,211,238,0.08);
+    border:1px solid rgba(34,211,238,0.25);
+    padding:3px 8px;
+    border-radius:6px;
+    margin-bottom:10px;
+  }
+  .q-number{ color:var(--muted); font-size:0.85rem; margin-bottom:4px; }
+  pre.code{
+    background:#0a0e1c;
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:14px 16px;
+    overflow-x:auto;
+    font-family:'Consolas','Courier New',monospace;
+    font-size:0.95rem;
+    line-height:1.6;
+    color:#c9d1d9;
+    margin:0;
+  }
+  pre.code .tag{ color:#7ee787; }
+  pre.code .attr{ color:#79c0ff; }
+  pre.code .str{ color:#ffa657; }
+  pre.code .cmt{ color:#8b949e; }
+
+  .blank-input{
+    width:110px;
+    padding:4px 8px;
+    border-radius:6px;
+    border:1px solid var(--accent);
+    background:#12172b;
+    color:#fbbf24;
+    font-family:'Consolas','Courier New',monospace;
+    font-size:0.95rem;
+    outline:none;
+    text-align:center;
+  }
+  .blank-input:focus{ border-color:var(--accent2); box-shadow:0 0 0 2px rgba(34,211,238,0.25); }
+  .blank-input.correct{ border-color:var(--correct); color:var(--correct); background:rgba(34,197,94,0.08); }
+  .blank-input.wrong{ border-color:var(--wrong); color:var(--wrong); background:rgba(248,113,113,0.08); }
+
+  .hint{ margin-top:10px; font-size:0.82rem; color:var(--muted); }
+
+  /* Result screen */
+  #result-screen{ text-align:center; }
+  #score-circle{
+    width:150px; height:150px; border-radius:50%;
+    margin:10px auto 20px;
+    display:flex; align-items:center; justify-content:center; flex-direction:column;
+    background:conic-gradient(var(--accent2) calc(var(--pct,0)*1%), #1c2340 0);
+    position:relative;
+  }
+  #score-circle::before{
+    content:"";
+    position:absolute; inset:10px;
+    background:var(--card);
+    border-radius:50%;
+  }
+  #score-circle .score-text{ position:relative; font-size:1.7rem; font-weight:700; }
+  #score-circle .score-sub{ position:relative; font-size:0.8rem; color:var(--muted); }
+  #result-msg{ font-size:1.1rem; margin-bottom:6px; }
+  #result-detail{ color:var(--muted); margin-bottom:24px; }
+  #review-list{ text-align:left; margin-top:10px; }
+  .review-item{
+    display:flex; justify-content:space-between; gap:10px;
+    padding:8px 12px; border-radius:8px; margin-bottom:6px; font-size:0.88rem;
+    background:#0e1324; border:1px solid var(--border);
+  }
+  .review-item.wrong-row{ border-color:rgba(248,113,113,0.4); }
+  .review-item .qa{ color:var(--muted); }
+  .review-item .yours{ color:var(--wrong); }
+  .review-item .correct-ans{ color:var(--correct); font-weight:600; }
+
+  .hidden{ display:none !important; }
+
+  footer{
+    text-align:center; margin-top:18px; color:var(--muted); font-size:0.78rem;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="panel">
+
+    <!-- ============ START SCREEN ============ -->
+    <div id="start-screen">
+      <h1 class="title">HTML &amp; CSS Syntax Quiz</h1>
+      <p class="subtitle">Fill in the missing piece of code for each of the 20 questions.</p>
+
+      <label for="username">Enter your name to begin</label>
+      <input type="text" id="username" placeholder="e.g. Abrar" maxlength="30" autocomplete="off">
+
+      <div class="info-box">
+        20 fill-in-the-blank questions &middot; covers headings, paragraphs, anchor tags,
+        lists, tables, connecting CSS (external / internal / inline) and CSS animations
+        &amp; transforms. Answers are not case sensitive.
+      </div>
+
+      <button id="start-btn">Start Test</button>
+      <div id="error-msg"></div>
+    </div>
+
+    <!-- ============ QUIZ SCREEN ============ -->
+    <div id="quiz-screen" class="hidden">
+      <div id="quiz-header">
+        <div class="greet">Good luck, <span id="quiz-username">-</span> 👋</div>
+        <div class="count"><span id="answered-count">0</span> / 20 answered</div>
+      </div>
+      <div id="progress-bar-outer"><div id="progress-bar-inner"></div></div>
+
+      <div id="questions-container"></div>
+
+      <button id="submit-btn">Submit Test</button>
+      <div id="error-msg-quiz" style="color:#f87171; margin-top:10px; font-size:0.9rem;"></div>
+    </div>
+
+    <!-- ============ RESULT SCREEN ============ -->
+    <div id="result-screen" class="hidden">
+      <h1 class="title">Test Complete!</h1>
+      <div id="score-circle" style="--pct:0;">
+        <div class="score-text" id="score-fraction">0/20</div>
+        <div class="score-sub">SCORE</div>
+      </div>
+      <div id="result-msg">-</div>
+      <div id="result-detail">-</div>
+      <div id="review-list"></div>
+      <button id="restart-btn">Try Again</button>
+    </div>
+
+  </div>
+  <footer>Basic HTML &amp; CSS Syntax Quiz</footer>
+</div>
+
+<script>
+/* ==========================================================
+   QUESTION DATA
+   Each question is a code snippet with exactly one blank.
+   The blank in `html` is written as ___BLANK___ and gets
+   replaced by an <input>. `answers` holds every value that
+   should be accepted (case-insensitive, trimmed).
+   ========================================================== */
+const questions = [
+  {
+    topic: "Headings",
+    html: `&lt;<span class="tag">___BLANK___</span>&gt;Main Page Title&lt;/h1&gt;`,
+    hint: "The largest / most important heading tag.",
+    answers: ["h1"]
+  },
+  {
+    topic: "Headings",
+    html: `&lt;<span class="tag">___BLANK___</span>&gt;Smallest Heading&lt;/h6&gt;`,
+    hint: "The smallest heading tag (h1 is largest, this is the opposite).",
+    answers: ["h6"]
+  },
+  {
+    topic: "Paragraph",
+    html: `&lt;<span class="tag">___BLANK___</span>&gt;This is a paragraph of text.&lt;/p&gt;`,
+    hint: "Tag used to wrap a block of text / paragraph.",
+    answers: ["p"]
+  },
+  {
+    topic: "Anchor Tag (External Link)",
+    html: `&lt;a <span class="attr">___BLANK___</span>="https://www.google.com"&gt;Visit Google&lt;/a&gt;`,
+    hint: "Attribute that holds the destination URL of a link.",
+    answers: ["href"]
+  },
+  {
+    topic: "Anchor Tag (Open in New Tab)",
+    html: `&lt;a href="https://www.google.com" target="<span class="str">___BLANK___</span>"&gt;Visit Google&lt;/a&gt;`,
+    hint: "Value of the target attribute that opens a link in a new browser tab.",
+    answers: ["_blank"]
+  },
+  {
+    topic: "Anchor Tag (Internal Link)",
+    html: `&lt;a href="<span class="str">___BLANK___</span>section2"&gt;Jump to Section 2&lt;/a&gt;
+&lt;!-- links to an element on the same page: &lt;div id="section2"&gt;...&lt;/div&gt; --&gt;`,
+    hint: "What symbol is placed before an id to link to it on the same page? (answer should be # + the id, e.g. #section2)",
+    answers: ["#section2"]
+  },
+  {
+    topic: "Ordered List",
+    html: `&lt;<span class="tag">___BLANK___</span>&gt;
+  &lt;li&gt;Step One&lt;/li&gt;
+  &lt;li&gt;Step Two&lt;/li&gt;
+&lt;/ol&gt;`,
+    hint: "Tag that creates a numbered (ordered) list.",
+    answers: ["ol"]
+  },
+  {
+    topic: "Unordered List",
+    html: `&lt;<span class="tag">___BLANK___</span>&gt;
+  &lt;li&gt;Apples&lt;/li&gt;
+  &lt;li&gt;Bananas&lt;/li&gt;
+&lt;/ul&gt;`,
+    hint: "Tag that creates a bulleted (unordered) list.",
+    answers: ["ul"]
+  },
+  {
+    topic: "List Bullet Style",
+    html: `&lt;ul style="list-style-type: <span class="str">___BLANK___</span>;"&gt;
+  &lt;li&gt;Item&lt;/li&gt;
+&lt;/ul&gt;`,
+    hint: "CSS value that makes bullets appear as hollow circles.",
+    answers: ["circle"]
+  },
+  {
+    topic: "Roman Numeral List",
+    html: `&lt;ol type="<span class="str">___BLANK___</span>"&gt;
+  &lt;li&gt;First&lt;/li&gt;
+  &lt;li&gt;Second&lt;/li&gt;
+&lt;/ol&gt;`,
+    hint: "type value that numbers list items using uppercase Roman numerals (I, II, III...).",
+    answers: ["I", "i"]
+  },
+  {
+    topic: "Table Header Cell",
+    html: `&lt;tr&gt;
+  &lt;<span class="tag">___BLANK___</span>&gt;Name&lt;/th&gt;
+&lt;/tr&gt;`,
+    hint: "Tag used for a table HEADER cell (bold & centered by default).",
+    answers: ["th"]
+  },
+  {
+    topic: "Table Data Cell",
+    html: `&lt;tr&gt;
+  &lt;<span class="tag">___BLANK___</span>&gt;John Doe&lt;/td&gt;
+&lt;/tr&gt;`,
+    hint: "Tag used for a normal table DATA cell.",
+    answers: ["td"]
+  },
+  {
+    topic: "Table Border Styling",
+    html: `table {
+  border-collapse: <span class="str">___BLANK___</span>;
+}`,
+    hint: "Value that merges adjacent table cell borders into a single border.",
+    answers: ["collapse"]
+  },
+  {
+    topic: "Connecting External CSS",
+    html: `&lt;link rel="<span class="str">___BLANK___</span>" href="style.css"&gt;`,
+    hint: "Value of the rel attribute used when linking an external CSS file in the &lt;head&gt;.",
+    answers: ["stylesheet"]
+  },
+  {
+    topic: "Internal CSS",
+    html: `&lt;<span class="tag">___BLANK___</span>&gt;
+  body { background-color: #f5f5f5; }
+&lt;/style&gt;`,
+    hint: "Tag used to write CSS directly inside the HTML document's head.",
+    answers: ["style"]
+  },
+  {
+    topic: "Inline CSS",
+    html: `&lt;p <span class="attr">___BLANK___</span>="color: blue; font-size: 18px;"&gt;Styled text&lt;/p&gt;`,
+    hint: "Attribute used to apply CSS directly on a single element.",
+    answers: ["style"]
+  },
+  {
+    topic: "CSS Animation",
+    html: `@<span class="tag">___BLANK___</span> spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}`,
+    hint: "The CSS rule used to define the steps of an animation.",
+    answers: ["keyframes"]
+  },
+  {
+    topic: "CSS Transform - Scale",
+    html: `.box:hover {
+  transform: <span class="attr">___BLANK___</span>(1.5);
+}`,
+    hint: "Transform function that resizes an element (makes it bigger/smaller).",
+    answers: ["scale"]
+  },
+  {
+    topic: "CSS Transform - Rotate",
+    html: `.icon:hover {
+  transform: <span class="attr">___BLANK___</span>(45deg);
+}`,
+    hint: "Transform function that spins an element by a given angle.",
+    answers: ["rotate"]
+  },
+  {
+    topic: "Border Radius (Circle)",
+    html: `.avatar {
+  width: 100px;
+  height: 100px;
+  border-radius: <span class="str">___BLANK___</span>%;
+}`,
+    hint: "Percentage value that turns a square element into a perfect circle.",
+    answers: ["50"]
+  }
+];
+
+/* ==========================================================
+   STATE
+   ========================================================== */
+let username = "";
+let userAnswers = new Array(questions.length).fill("");
+
+/* ==========================================================
+   ELEMENTS
+   ========================================================== */
+const startScreen   = document.getElementById('start-screen');
+const quizScreen    = document.getElementById('quiz-screen');
+const resultScreen  = document.getElementById('result-screen');
+
+const usernameInput = document.getElementById('username');
+const startBtn      = document.getElementById('start-btn');
+const errorMsg      = document.getElementById('error-msg');
+
+const questionsContainer = document.getElementById('questions-container');
+const submitBtn      = document.getElementById('submit-btn');
+const errorMsgQuiz   = document.getElementById('error-msg-quiz');
+const answeredCountEl = document.getElementById('answered-count');
+const progressBarInner = document.getElementById('progress-bar-inner');
+const quizUsernameEl = document.getElementById('quiz-username');
+
+const scoreCircle    = document.getElementById('score-circle');
+const scoreFraction  = document.getElementById('score-fraction');
+const resultMsg      = document.getElementById('result-msg');
+const resultDetail   = document.getElementById('result-detail');
+const reviewList     = document.getElementById('review-list');
+const restartBtn     = document.getElementById('restart-btn');
+
+/* ==========================================================
+   START TEST
+   ========================================================== */
+startBtn.addEventListener('click', startTest);
+usernameInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') startTest();
+});
+
+function startTest() {
+  const name = usernameInput.value.trim();
+  if (!name) {
+    errorMsg.textContent = "Please enter your name before starting the test.";
+    usernameInput.focus();
+    return;
+  }
+  errorMsg.textContent = "";
+  username = name;
+  quizUsernameEl.textContent = username;
+
+  renderQuestions();
+  startScreen.classList.add('hidden');
+  quizScreen.classList.remove('hidden');
+  window.scrollTo(0, 0);
+}
+
+/* ==========================================================
+   RENDER QUESTIONS
+   ========================================================== */
+function renderQuestions() {
+  questionsContainer.innerHTML = "";
+  questions.forEach((q, index) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+
+    const codeHtml = q.html.replace(
+      '___BLANK___',
+      `<input type="text" class="blank-input" id="blank-${index}" data-index="${index}" autocomplete="off" spellcheck="false">`
+    );
+
+    card.innerHTML = `
+      <div class="q-topic">${q.topic}</div>
+      <div class="q-number">Question ${index + 1} of ${questions.length}</div>
+      <pre class="code">${codeHtml}</pre>
+      <div class="hint">💡 ${q.hint}</div>
+    `;
+    questionsContainer.appendChild(card);
+  });
+
+  // attach listeners after DOM insertion
+  document.querySelectorAll('.blank-input').forEach(input => {
+    input.addEventListener('input', (e) => {
+      const idx = parseInt(e.target.dataset.index, 10);
+      userAnswers[idx] = e.target.value;
+      updateProgress();
+    });
+  });
+
+  updateProgress();
+}
+
+function updateProgress() {
+  const answered = userAnswers.filter(a => a.trim() !== "").length;
+  answeredCountEl.textContent = answered;
+  const pct = (answered / questions.length) * 100;
+  progressBarInner.style.width = pct + "%";
+}
+
+/* ==========================================================
+   SUBMIT TEST
+   ========================================================== */
+submitBtn.addEventListener('click', submitTest);
+
+function submitTest() {
+  const answered = userAnswers.filter(a => a.trim() !== "").length;
+  if (answered < questions.length) {
+    errorMsgQuiz.textContent = `Please fill in all blanks before submitting. (${questions.length - answered} remaining)`;
+    return;
+  }
+  errorMsgQuiz.textContent = "";
+
+  let score = 0;
+  const results = [];
+
+  questions.forEach((q, index) => {
+    const userVal = userAnswers[index].trim().toLowerCase();
+    const isCorrect = q.answers.some(ans => ans.toLowerCase() === userVal);
+    if (isCorrect) score++;
+
+    const inputEl = document.getElementById(`blank-${index}`);
+    if (inputEl) {
+      inputEl.classList.add(isCorrect ? 'correct' : 'wrong');
+      inputEl.disabled = true;
+    }
+
+    results.push({
+      topic: q.topic,
+      correct: isCorrect,
+      userVal: userAnswers[index],
+      correctVal: q.answers[0]
+    });
+  });
+
+  showResults(score, results);
+}
+
+/* ==========================================================
+   SHOW RESULTS
+   ========================================================== */
+function showResults(score, results) {
+  const total = questions.length;
+  const pct = Math.round((score / total) * 100);
+
+  scoreCircle.style.setProperty('--pct', pct);
+  scoreFraction.textContent = `${score}/${total}`;
+
+  let message, detail;
+  if (pct === 100) {
+    message = `🏆 Perfect score, ${username}!`;
+    detail = "You know your HTML & CSS syntax inside out.";
+  } else if (pct >= 80) {
+    message = `🎉 Great job, ${username}!`;
+    detail = "Just a couple of slips — very solid grasp of the syntax.";
+  } else if (pct >= 50) {
+    message = `👍 Good effort, ${username}.`;
+    detail = "You're on the right track — review the missed ones below.";
+  } else {
+    message = `📘 Keep practicing, ${username}.`;
+    detail = "Review the basics of HTML & CSS syntax and try again.";
+  }
+  resultMsg.textContent = message;
+  resultDetail.textContent = `You answered ${score} out of ${total} questions correctly (${pct}%).`;
+
+  reviewList.innerHTML = "";
+  results.forEach((r, i) => {
+    if (r.correct) return; // only show wrong answers in the review
+    const row = document.createElement('div');
+    row.className = 'review-item wrong-row';
+    row.innerHTML = `
+      <span class="qa">Q${i + 1} — ${r.topic}</span>
+      <span>
+        <span class="yours">${escapeHtml(r.userVal) || "(blank)"}</span>
+        &nbsp;→&nbsp;
+        <span class="correct-ans">${escapeHtml(r.correctVal)}</span>
+      </span>
+    `;
+    reviewList.appendChild(row);
+  });
+
+  if (reviewList.innerHTML === "") {
+    reviewList.innerHTML = `<div class="review-item"><span class="qa">All answers correct — nothing to review 🎊</span></div>`;
+  }
+
+  quizScreen.classList.add('hidden');
+  resultScreen.classList.remove('hidden');
+  window.scrollTo(0, 0);
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+/* ==========================================================
+   RESTART
+   ========================================================== */
+restartBtn.addEventListener('click', () => {
+  userAnswers = new Array(questions.length).fill("");
+  usernameInput.value = "";
+  errorMsg.textContent = "";
+  errorMsgQuiz.textContent = "";
+  resultScreen.classList.add('hidden');
+  startScreen.classList.remove('hidden');
+  window.scrollTo(0, 0);
+});
+</script>
+
+</body>
+</html>
